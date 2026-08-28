@@ -1,0 +1,12 @@
+{
+  "root": "D:\\data-19-7\\F\\fabric-defect-detection\\data\\processed\\tiled1000_droptrunc",
+  "train_images": 18888,
+  "val_images": 4764,
+  "train_labels": 18888,
+  "val_labels": 4764,
+  "boxes_written": 19703,
+  "boxes_dropped": 0,
+  "drop_rate": 0.0,
+  "background_images": 10502,
+  "data_yaml": "D:\\data-19-7\\F\\fabric-defect-detection\\data\\processed\\tiled1000_droptrunc\\data.yaml"
+}

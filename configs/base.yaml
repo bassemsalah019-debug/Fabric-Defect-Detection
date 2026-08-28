@@ -1,0 +1,41 @@
+# Shared constants. Experiment configs override on top of this.
+# Anything measured lives in code (fdd.data.convert.EXPECTED_*), not here — a
+# YAML value can drift from the assertion that is supposed to enforce it.
+
+project:
+  seed: 42
+  val_fold: 0
+  n_folds: 5
+
+paths:
+  zips: "D:/data-19-7/F"
+  raw: "data/raw"
+  interim: "data/interim"
+  processed: "data/processed"
+  runs: "artifacts/runs"
+  reports: "artifacts/reports"
+  predictions: "artifacts/predictions"
+
+image:
+  width: 2446
+  height: 1000
+  num_classes: 20
+
+tiling:
+  tile_w: 1000
+  tile_h: 1000
+  tile_xs: [0, 723, 1446]      # 277 px overlap; 1446 + 1000 == 2446 exactly
+  global_size: [1632, 667]     # keep-ratio downscale of the full image
+  min_visible_fraction: 0.40
+
+fusion:
+  wbf_iou: 0.55
+  conf_type: box_and_model
+  soft_nms: false
+  soft_nms_sigma: 0.5
+
+hardware:
+  gpu: "NVIDIA RTX 2000 Ada"
+  vram_gb: 16
+  compute_capability: [8, 9]
+  # VRAM-rich, compute-modest: spend memory on resolution, not on batch size.

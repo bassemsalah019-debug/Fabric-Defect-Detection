@@ -1,0 +1,42 @@
+{
+  "counts": {
+    "defect": 5913,
+    "normal": 3663,
+    "testA": 1000,
+    "testB": 1830
+  },
+  "dimensions_ok": true,
+  "n_wrong_size": 0,
+  "n_unreadable": 0,
+  "missing_annotated_images": 0,
+  "test_dimensions": {
+    "testA": {
+      "checked": 1000,
+      "expected_size": [
+        2446,
+        1000
+      ],
+      "n_wrong_size": 0,
+      "unreadable": [],
+      "n_unreadable": 0,
+      "ok": true
+    },
+    "testB": {
+      "checked": 1830,
+      "expected_size": [
+        2446,
+        1000
+      ],
+      "n_wrong_size": 0,
+      "unreadable": [],
+      "n_unreadable": 0,
+      "ok": true
+    }
+  },
+  "test_shortfall": {
+    "testA": 0,
+    "testB": 12
+  },
+  "failures": [],
+  "ok": true
+}

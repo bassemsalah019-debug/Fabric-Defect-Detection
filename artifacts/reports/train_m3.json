@@ -1,0 +1,7 @@
+{
+  "experiment": "m3",
+  "name": "e01_tiled1000",
+  "seconds": 43980.14981198311,
+  "seconds_per_epoch": 1466.0049937327703,
+  "weights": "D:\\data-19-7\\F\\fabric-defect-detection\\artifacts\\runs\\e01_tiled1000\\weights\\best.pt"
+}

@@ -1,0 +1,21 @@
+# Keep the build context small: the raw dataset and archives are ~33 GB and
+# none of it belongs in an inference image.
+data/
+notebooks/
+tests/
+docs/
+configs/
+scripts/
+artifacts/runs/*/weights/*.pt
+artifacts/runs/*/*.png
+artifacts/runs/*/*.jpg
+artifacts/runs/*/*.csv
+artifacts/predictions/
+artifacts/reports/
+*.zip
+*.pdf
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.git/

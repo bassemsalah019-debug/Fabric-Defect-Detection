@@ -1,0 +1,12 @@
+{
+  "root": "D:\\data-19-7\\F\\fabric-defect-detection\\data\\processed\\baseline640",
+  "train_images": 4722,
+  "val_images": 1191,
+  "train_labels": 4722,
+  "val_labels": 1191,
+  "boxes_written": 9523,
+  "boxes_dropped": 0,
+  "drop_rate": 0.0,
+  "background_images": 0,
+  "data_yaml": "D:\\data-19-7\\F\\fabric-defect-detection\\data\\processed\\baseline640\\data.yaml"
+}

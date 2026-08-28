@@ -1,0 +1,35 @@
+{
+  "counts": {
+    "train1_defect": 2387,
+    "train1_defect_b": 2387,
+    "train1_normal": 1269,
+    "train1_normal_b": 1269,
+    "train2_defect": 1139,
+    "train2_normal": 1125,
+    "testA": 1000,
+    "testB": 1830,
+    "train1_defect_total": 4774,
+    "train1_normal_total": 2538,
+    "defect_total": 5913,
+    "normal_total": 3663
+  },
+  "train_ok": true,
+  "test_ok": false,
+  "corrupt": {
+    "testB": [
+      "guangdong1_round1_testB_20190919/a2cef834b4b3be320943235702.jpg",
+      "guangdong1_round1_testB_20190919/53e2e5f4449e76931056198811.jpg",
+      "guangdong1_round1_testB_20190919/7a36986b4c2bac440802458443.jpg",
+      "guangdong1_round1_testB_20190919/2e8b61826cea2b2d0912011455.jpg",
+      "guangdong1_round1_testB_20190919/9bc9f8222e4a016b0942095475.jpg",
+      "guangdong1_round1_testB_20190919/db368b29a63b40300902534674.jpg",
+      "guangdong1_round1_testB_20190919/5b715619f8f1a4861219216662.jpg",
+      "guangdong1_round1_testB_20190919/c10fd9e49973753d0928372451.jpg",
+      "guangdong1_round1_testB_20190919/c55a32589a5becbb0930357214.jpg",
+      "guangdong1_round1_testB_20190919/a69662b9c6dab2371404252464.jpg",
+      "guangdong1_round1_testB_20190919/7f95f1da39da5d9a1638591471.jpg",
+      "guangdong1_round1_testB_20190919/1523b0fa32a328740903112184.jpg"
+    ]
+  },
+  "minutes": 0.43
+}

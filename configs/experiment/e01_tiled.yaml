@@ -1,0 +1,29 @@
+# M3 — the main event. Native-resolution strips + global view, WBF at inference.
+# Gate: mAP@0.5 must exceed e00 by >= +0.08 absolute, measured on FULL images.
+name: e01_tiled
+milestone: M3
+dataset: tiled                # 3 x 1000x1000 strips + 1 x 1632x667 global view
+model: yolo11m.pt
+imgsz: 1024                   # >= tile size; global view letterboxes into it
+epochs: 60
+batch: 8                      # smaller: 1024 tiles, and ~4x the sample count
+optimizer: SGD
+lr0: 0.01
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 3.0
+cos_lr: true
+amp: true
+close_mosaic: 10
+fliplr: 0.5
+flipud: 0.0
+degrees: 0.0
+negative_ratio: 0.0
+inference:
+  mode: tiled
+  use_strips: true
+  use_global: true
+  wbf_iou: 0.55
+  conf: 0.001                 # keep the tail — AP integrates over all recall
+  conf_type: box_and_model

@@ -1,0 +1,47 @@
+# ---- data (33 GB — never commit) -------------------------------------------
+# LEADING SLASH IS LOAD-BEARING. An unanchored `data/` matches a directory of
+# that name at ANY depth, which silently excluded the whole `src/fdd/data/`
+# package from the repo — the commit succeeded, the file count looked
+# plausible, and the deployed app died on `No module named 'fdd.data'`.
+/data/
+*.zip
+
+# ---- training artefacts ----------------------------------------------------
+# Weights are published on Hugging Face instead:
+#   https://huggingface.co/hazemaaa/fabric-defect-detection
+artifacts/runs/
+artifacts/reports/*.jpg
+artifacts/reports/*.png
+artifacts/predictions/
+
+# Keep the small JSON reports — they are the evidence behind docs/RESULTS.md
+!artifacts/reports/
+!artifacts/reports/*.json
+
+# ---- the HF Space copy duplicates src/fdd -----------------------------------
+hf_space/fdd/
+hf_space/model.onnx
+
+# ---- python ----------------------------------------------------------------
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+*.pt
+*.onnx
+
+# ---- editors / OS ----------------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# ---- generated intermediates -----------------------------------------------
+docs/*.html
+
+# PDFs live in deliverables/ (the submission bundle); docs/ keeps the .md sources.
+docs/*.pdf
+docs/*.pptx

@@ -1,0 +1,57 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fdd"
+version = "0.1.0"
+description = "Fabric defect detection — Tianchi Guangdong Round 1"
+requires-python = ">=3.10"
+
+# Deliberately NOT a `pip freeze` dump. Loose upper-bounded pins only, so the
+# project installs on any OS. (The jraad reference repo shipped a freeze full of
+# Windows-local conda paths and is uninstallable anywhere else.)
+dependencies = [
+    "numpy>=1.24",
+    "pillow>=10.0",
+    "opencv-python-headless>=4.8",
+    "pyyaml>=6.0",
+    "tqdm>=4.65",
+]
+
+[project.optional-dependencies]
+train = [
+    "torch>=2.2",
+    "torchvision>=0.17",
+    "ultralytics>=8.3",
+    "pycocotools>=2.0.7",
+    "albumentations>=1.4",
+    "ensemble-boxes>=1.0.9",   # weighted box fusion for tile/global merging
+    "tensorboard>=2.15",
+]
+serve = [
+    "fastapi>=0.110",
+    "uvicorn>=0.29",
+    "python-multipart>=0.0.9",   # required for UploadFile on /predict
+    "onnx>=1.16",
+    "onnxruntime>=1.17",         # CPU build; swap for onnxruntime-gpu on a GPU host
+    "streamlit>=1.33",
+    "pandas>=2.0",               # detection table in the Streamlit demo
+    "ultralytics>=8.3",          # loads the .onnx graph and owns the NMS
+]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.4",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fabric Defect Detection — Tianchi Guangdong</title>
+<style>
+:root{--bg:#fff;--fg:#1a1f2b;--mut:#5b6472;--line:#e2e8f0;--acc:#1c5285;--good:#116b3a;--bad:#b32424;--card:#f7f9fc}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1319;--fg:#e6e9ef;--mut:#98a2b3;--line:#242c38;--acc:#6fa8dc;--good:#4ade80;--bad:#f87171;--card:#161c25}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:44px 22px 80px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+h2{font-size:22px;margin:44px 0 14px;padding-bottom:7px;border-bottom:2px solid var(--line)}
+h3{font-size:17px;margin:26px 0 8px}
+.sub{color:var(--mut);font-size:18px;margin:0 0 26px}
+.hero{display:flex;flex-wrap:wrap;gap:14px;margin:26px 0 8px}
+.stat{flex:1 1 160px;background:var(--card);border:1px solid var(--line);border-radius:11px;padding:15px 17px}
+.stat .n{font-size:27px;font-weight:700;color:var(--acc);line-height:1.2}
+.stat .l{font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:520px}
+th,td{border:1px solid var(--line);padding:8px 11px;text-align:left}
+th{background:var(--card);font-weight:600}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.up{color:var(--good);font-weight:600}.dn{color:var(--bad);font-weight:600}
+code{background:var(--card);border:1px solid var(--line);padding:1px 6px;border-radius:5px;font-size:13.5px}
+pre{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;padding:13px 15px;overflow-x:auto;font-size:13.5px;line-height:1.55}
+.note{background:var(--card);border-left:3px solid var(--acc);border-radius:0 8px 8px 0;padding:13px 17px;margin:18px 0}
+.warn{border-left-color:#d97706}
+a{color:var(--acc)}
+.btn{display:inline-block;background:var(--acc);color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;margin:6px 8px 6px 0}
+.team{color:var(--mut);font-size:14.5px;border-top:1px solid var(--line);margin-top:44px;padding-top:20px}
+ul{padding-left:20px}li{margin:5px 0}
+</style></head><body><div class="wrap">
+
+<h1>Fabric Defect Detection</h1>
+<p class="sub">Detecting 20 classes of fabric defect in 2446&times;1000 industrial loom images.<br>
+Tianchi Guangdong Cloth Flaw Detection &mdash; Round 1.</p>
+
+<div class="hero">
+  <div class="stat"><div class="n">0.4992</div><div class="l">mAP@0.5</div></div>
+  <div class="stat"><div class="n">+117%</div><div class="l">small-object AP</div></div>
+  <div class="stat"><div class="n">0.442</div><div class="l">best published</div></div>
+  <div class="stat"><div class="n">20</div><div class="l">defect classes</div></div>
+</div>
+
+<a class="btn" href="https://huggingface.co/hazemaaa/fabric-defect-detection">Model &amp; code on 🤗</a>
+
+<h2>The problem</h2>
+<p>Every image is <strong>2446&times;1000&nbsp;px</strong> and <strong>25% of defects are smaller
+than 32&sup2;&nbsp;px</strong>. The median <em>small</em> defect measures <strong>20&times;27&nbsp;px</strong>.</p>
+
+<p>Published work letterboxes these images to 640&times;640. That is where the problem starts:</p>
+
+<pre>scale        = 640 / 2446           = 0.262
+defect       = 20.1 &times; 27.4 px &times; 0.262 = 5.3 &times; 7.2 px
+P3 grid cell = 8 px  (stride 8)
+             &rarr; the defect covers 0.66 &times; 0.90 of ONE cell</pre>
+
+<div class="note"><strong>The consequence is categorical, not gradual.</strong>
+An object smaller than one grid cell cannot be assigned a positive training
+sample, so it receives <strong>no gradient at all</strong>. It is not "hard to
+detect" &mdash; it is outside the model's hypothesis space.</div>
+
+<p>This predicts the literature exactly. In Jin et&nbsp;al. 2025 the <em>same</em>
+architectures score 0.686&ndash;0.82 on TILDA (416&times;416 images, nothing lost to
+downscaling) but only 0.325&ndash;0.442 on this dataset. The models are not the
+variable. The resolution is.</p>
+
+<h2>Method</h2>
+<ul>
+<li><strong>3 full-height strips</strong> of 1000&times;1000 at x = 0, 723, 1446 (277&nbsp;px
+overlap), at <strong>native resolution</strong> &mdash; the defect stays 20&times;27&nbsp;px,
+i.e. 2.5&times;3.4 grid cells.</li>
+<li><strong>Global view</strong> at 1632&times;667 &mdash; 9.6% of defects are wider than
+1024&nbsp;px and fit in no strip.</li>
+<li><strong>Weighted Box Fusion</strong> &mdash; 31.5% of defects appear in more than one
+strip; NMS would delete the duplicates, WBF averages them.</li>
+<li><strong>Seam-aware suppression</strong> &mdash; see below.</li>
+</ul>
+
+<h3>Full-height strips, not square tiles</h3>
+<p>11.8% of defects are taller than 900&nbsp;px. A horizontal cut would tear them
+apart; a vertical cut costs almost nothing because the overlap plus the global
+view covers the wide ones.</p>
+
+<h2>Results</h2>
+<div class="scroll"><table>
+<thead><tr><th>Configuration</th><th class="num">mAP@0.5</th><th class="num">AP small</th><th class="num">AP large</th><th class="num">Training</th></tr></thead>
+<tbody>
+<tr><td>640&sup2; control</td><td class="num">0.3905</td><td class="num">0.2129</td><td class="num">0.3483</td><td class="num">2.5 h</td></tr>
+<tr><td>Tiled + global</td><td class="num">0.4464</td><td class="num">0.4374</td><td class="num">0.3774</td><td class="num">12.2 h</td></tr>
+<tr><td>+ seam-aware fusion</td><td class="num">0.4821</td><td class="num">0.4393</td><td class="num"><span class="up">0.4273</span></td><td class="num">+0 h</td></tr>
+<tr><td><strong>+ hflip TTA</strong></td><td class="num"><strong>0.4992</strong></td><td class="num"><strong>0.4620</strong></td><td class="num">0.4092</td><td class="num">+0 h</td></tr>
+</tbody></table></div>
+
+<p>Full-image COCO evaluation on a held-out fold: 1,191 images, 1,912 boxes.
+<strong>The final +0.053 required no retraining</strong> &mdash; identical weights,
+changed inference only.</p>
+
+<h3>Seam-aware fusion &mdash; the main contribution</h3>
+<p>An ablation showed something that should not happen: fusing strips + global
+gave <em>worse</em> large-object AP than the global branch alone. Adding a
+branch was making a metric worse.</p>
+
+<p>The cause is geometric. A 1000&nbsp;px strip <strong>cannot represent</strong> a
+2446&nbsp;px box, so it emits a ~1000&nbsp;px stump. WBF then averages three
+stumps against the global branch's one correct box and drags the result inward,
+turning a correct detection into a miss.</p>
+
+<p>Suppressing strip predictions that touch an <strong>interior seam</strong> (a crop
+boundary, as opposed to the real image border) recovers <strong>+0.036 mAP</strong>
+for free. The three classes that gain most are exactly the three the defect
+damaged most:</p>
+
+<div class="scroll"><table>
+<thead><tr><th>Class</th><th class="num">Control</th><th class="num">Damaged</th><th class="num">Fixed</th><th class="num">Recovery</th></tr></thead>
+<tbody>
+<tr><td>hundred-feet</td><td class="num">0.4665</td><td class="num">0.3026</td><td class="num">0.4960</td><td class="num up">+0.1934</td></tr>
+<tr><td>starch-spot</td><td class="num">0.7135</td><td class="num">0.3865</td><td class="num">0.5748</td><td class="num up">+0.1882</td></tr>
+<tr><td>flower-board-skip</td><td class="num">0.7173</td><td class="num">0.4029</td><td class="num">0.5872</td><td class="num up">+0.1843</td></tr>
+</tbody></table></div>
+
+<h2>Method notes</h2>
+<div class="note warn"><strong>Not a controlled comparison.</strong> Our figures use
+COCO protocol on our own fold-0 split; the published figures use their protocol
+on their split. The defensible claim is "above the published band on our split",
+<em>not</em> "state of the art".</div>
+
+<p>Other limitations recorded rather than hidden:</p>
+<ul>
+<li>Single fold &mdash; no cross-validation or ensembling.</li>
+<li>The tiled model trained 30 epochs against the control's 60 (it still received
+4&times; the gradient steps, but the schedules differ).</li>
+<li>Post-processing was tuned on the fold it is reported on. The <em>weights</em>
+never saw that fold, so the small-object result is unaffected; only the final
+~0.05 is soft.</li>
+<li>One candidate improvement worth +0.021 was <strong>rejected</strong> after it
+failed to reproduce on a disjoint subsample &mdash; it was selection bias.</li>
+</ul>
+
+<h2>Run it locally</h2>
+<pre>pip install ultralytics onnxruntime streamlit opencv-python-headless
+huggingface-cli download hazemaaa/fabric-defect-detection --local-dir fdd-demo
+cd fdd-demo &amp;&amp; streamlit run app.py</pre>
+<p>Requires a 2446&times;1000 input. CPU inference runs 4 views per image
+(~13&nbsp;s); the same configuration takes 0.11&nbsp;s on an RTX 2000 Ada.</p>
+
+<h2>References</h2>
+<ul>
+<li>Jin, Y. et&nbsp;al. (2025). <em>A Real-Time Fabric Defect Detection Method Based
+on Improved YOLOv8.</em> Applied Sciences 15(6), 3228.</li>
+<li>Kang, X. &amp; Yang, S. (2025). <em>FD-YOLO: An Attention-Augmented Lightweight
+Network for Real-Time Industrial Fabric Defect Detection.</em> CMC 86(2).</li>
+<li>Solovyev, R., Wang, W. &amp; Gabruseva, T. (2021). <em>Weighted boxes fusion.</em>
+Image and Vision Computing 107, 104117.</li>
+<li>Sechidis, K., Tsoumakas, G. &amp; Vlahavas, I. (2011). <em>On the stratification
+of multi-label data.</em> ECML PKDD.</li>
+</ul>
+
+<div class="team">
+<strong>Graduation project</strong> &mdash; supervised by <strong>Dr. Tarek Ghonim</strong><br>
+Khaled Awad &middot; Hazem Shokr &middot; Hazem Mohamed &middot; Bassem Salah &middot; Hossam Elnagar
+</div>
+
+</div></body></html>

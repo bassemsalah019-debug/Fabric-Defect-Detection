@@ -1,0 +1,26 @@
+# M2 — the control. Deliberately reproduces the published failure mode.
+# Purpose: prove that M3's gain comes from resolution, not from anything else.
+# Expected mAP@0.5 ≈ 0.40–0.45 (Jin et al. Table 4: YOLOv8 = 0.427).
+# Landing above 0.50 means the split leaks.
+name: e00_baseline640
+milestone: M2
+dataset: baseline640          # full-res images, Ultralytics letterboxes at load
+model: yolo11m.pt
+imgsz: 640
+epochs: 60
+batch: 16
+optimizer: SGD
+lr0: 0.01
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 3.0
+cos_lr: true
+amp: true
+close_mosaic: 10
+fliplr: 0.5
+flipud: 0.0                   # would mirror the warp/weft axis
+degrees: 0.0                  # rotation destroys the weave orientation
+negative_ratio: 0.0
+inference:
+  mode: whole_image

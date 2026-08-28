@@ -1,0 +1,18 @@
+# Streamlit Community Cloud reads this file.
+# Runtime deps only — training deps live in pyproject.toml [train].
+#
+# Deliberately WITHOUT ultralytics and torch. Ultralytics declares
+# `opencv-python` (the GUI build, which links libGL.so.1 at import) and installs
+# torch (~800 MB) even when the model is a plain ONNX graph. On Streamlit Cloud
+# that is three failure modes at once: a Debian package renamed in trixie, a
+# ~2.7 GB memory ceiling, and Python 3.14 wheel availability.
+#
+# fdd.inference.onnx_backend drives the same graph with numpy + onnxruntime.
+# Verified identical: mAP@0.5 0.6164 (ultralytics) vs 0.6165 (numpy backend).
+streamlit>=1.33
+onnxruntime>=1.17
+huggingface-hub>=0.23
+opencv-python-headless>=4.8
+numpy>=1.24
+pandas>=2.0
+pillow>=10.0
